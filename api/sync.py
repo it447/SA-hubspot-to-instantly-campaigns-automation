@@ -277,17 +277,16 @@ def check_and_send_alert(automation, auto_id, est_now, est_date):
     if schedule == "daily":
         if alert_already_sent_today(auto_id, est_date):
             return
-        yesterday = (est_now.date() - datetime.timedelta(days=1)).isoformat()
-        count = get_enroll_count(auto_id, yesterday)
+        count = get_enroll_count(auto_id, est_date)
         if count < threshold:
             msg = message_tpl
             msg = msg.replace("{{count}}", str(count))
             msg = msg.replace("{{automation_name}}", automation.get("name", auto_id))
             msg = msg.replace("{{threshold}}", str(threshold))
-            msg = msg.replace("{{date}}", yesterday)
+            msg = msg.replace("{{date}}", est_date)
             send_slack_message(channel_id, msg)
             mark_alert_sent_today(auto_id, est_date)
-            _log(f"[alert] daily alert sent for {auto_id}: yesterday={yesterday} count={count} < {threshold}")
+            _log(f"[alert] daily EOD alert sent for {auto_id}: count={count} < {threshold}")
 
     elif schedule == "weekly":
         alert_day = int(automation.get("alert_day", 0))
